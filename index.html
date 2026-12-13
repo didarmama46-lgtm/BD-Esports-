@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>BD ESPORTS — Tournament Hub</title>
+<style>
+:root{--bg:#090909;--panel:#141414;--panel2:#1b1b1b;--red:#ff3038;--muted:#a7a7a7;--line:#292929;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6f6f6;font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(110deg,#17090a,#090909 65%);border-bottom:1px solid #351719;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{font-size:23px;font-weight:900;letter-spacing:1px}.brand span{color:var(--red)}.tag{font-size:10px;color:#aaa;letter-spacing:3px;margin-top:4px}
+button,select,input{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:700}
+.primary{background:var(--red);color:white}.secondary{background:#252525;color:white;border:1px solid #393939}.small{padding:7px 10px;font-size:12px}
+main{max-width:1120px;margin:auto;padding:25px 5% 60px}
+.hero{padding:30px 24px;border:1px solid #3a1719;border-radius:15px;background:radial-gradient(ellipse at 85% 30%,#461316 0,transparent 42%),linear-gradient(120deg,#1c0c0d,#111);margin-bottom:22px}
+.eyebrow{color:var(--red);font-size:11px;font-weight:bold;letter-spacing:3px}.hero h1{font-size:clamp(28px,5vw,46px);margin:12px 0 8px}.hero p{color:#bcbcbc;line-height:1.6;margin:0;max-width:620px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.tab{background:#1b1b1b;color:#bbb;border:1px solid #303030}.tab.active{background:var(--red);color:#fff;border-color:var(--red)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 12px}
+h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:13px}
+.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:center;padding:14px 12px;border-bottom:1px solid var(--line);font-size:13px}th{color:#aaa;font-size:11px;text-transform:uppercase;letter-spacing:1px;background:#191919}td:first-child,th:first-child{text-align:left;padding-left:18px}.team{font-weight:700}.rank{color:var(--gold);font-weight:900}.total{font-weight:900;color:#fff}.empty{text-align:center;padding:35px;color:#999}
+.admin{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.admin-content{display:none;margin-top:18px}.admin-content.open{display:block}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+input,select{width:100%;padding:11px;background:#0d0d0d;color:white;border:1px solid #383838;border-radius:8px;min-width:0}
+label{display:block;color:#aaa;font-size:11px;margin-bottom:6px}
+.actions{display:flex;gap:7px;justify-content:center}
+.notice{font-size:12px;color:#aaa;line-height:1.5;margin-top:12px}
+footer{text-align:center;color:#666;border-top:1px solid #222;padding:22px;font-size:12px}
+@media(max-width:650px){header{padding:14px 4%}.brand{font-size:19px}main{padding:18px 4% 40px}.hero{padding:24px 18px}.form-grid{grid-template-columns:1fr 1fr}.admin-head{align-items:flex-start}.toolbar{align-items:flex-start}}
+@media(max-width:390px){.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">BD <span>ESPORTS</span></div><div class="tag">TOURNAMENT HUB</div></div>
+ <button class="secondary small" onclick="toggleAdmin()">⚙ Admin</button>
+</header>
+<main>
+ <section class="hero">
+  <div class="eyebrow">COMPETE • CLIMB • CONQUER</div>
+  <h1>TOURNAMENT <span style="color:var(--red)">LEADERBOARD</span></h1>
+  <p>Track your team's performance, match points and tournament rankings in one place.</p>
+ </section>
+ <div class="tabs" id="gameTabs">
+  <button class="tab active" data-game="Free Fire" onclick="setGame('Free Fire')">🔥 Free Fire</button>
+  <button class="tab" data-game="BGMI" onclick="setGame('BGMI')">🎯 BGMI</button>
+  <button class="tab" data-game="PUBG Mobile" onclick="setGame('PUBG Mobile')">🪖 PUBG Mobile</button>
+ </div>
+ <div class="toolbar">
+  <div><h2 id="tableTitle">Free Fire — Points Table</h2><div class="muted" id="teamCount">0 teams registered</div></div>
+  <div class="muted">Sorted by total points ↓</div>
+ </div>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Rank / Team</th><th>Matches</th><th>Kills</th><th>Placement Pts</th><th>Total Pts</th></tr></thead>
+   <tbody id="leaderboard"></tbody>
+  </table>
+  <div id="empty" class="empty">No teams added yet. Open Admin to add your first team.</div>
+ </div>
+ <section class="admin" id="admin">
+  <div class="admin-head"><div><h2>⚙ Admin Panel</h2><div class="muted">Manage teams and match points</div></div><button class="secondary small" onclick="toggleAdmin()">Open / Close</button></div>
+  <div class="admin-content" id="adminContent">
+   <p class="muted">Add or update a team's tournament totals. Points are calculated automatically.</p>
+   <div class="form-grid">
+    <div><label>Game</label><select id="game"><option>Free Fire</option><option>BGMI</option><option>PUBG Mobile</option></select></div>
+    <div><label>Team name</label><input id="teamName" placeholder="e.g. Team Alpha"></div>
+    <div><label>Matches played</label><input id="matches" type="number" min="0" value="1"></div>
+    <div><label>Total kills</label><input id="kills" type="number" min="0" value="0"></div>
+    <div><label>Placement points</label><input id="placement" type="number" min="0" value="0"></div>
+   </div>
+   <button class="primary" onclick="saveTeam()">＋ Save Team</button>
+   <button class="secondary" onclick="clearForm()">Clear</button>
+   <div class="notice">Demo admin panel: this page saves data in this browser only. It has no secure login or shared online database yet. Do not enter passwords or private information.</div>
+   <div style="margin-top:18px"><h2 style="font-size:15px;margin-bottom:10px">Manage current game teams</h2><div id="manageList" class="muted">No teams yet.</div></div>
+  </div>
+ </section>
+</main>
+<footer>© 2026 BD ESPORTS • Built for the esports community</footer>
+<script>
+const KEY='bd_esports_teams_v1';
+let teams=JSON.parse(localStorage.getItem(KEY)||'[]');
+let currentGame='Free Fire', editingId=null;
+function persist(){localStorage.setItem(KEY,JSON.stringify(teams));render()}
+function setGame(game){
+ currentGame=game;
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.game===game));
+ document.getElementById('game').value=game;
+ document.getElementById('tableTitle').textContent=game+' — Points Table';
+ render();
+}
+function toggleAdmin(){document.getElementById('adminContent').classList.toggle('open');renderManage()}
+function render(){
+ const rows=teams.filter(t=>t.game===currentGame).sort((a,b)=>(b.kills+b.placement)-(a.kills+a.placement));
+ document.getElementById('teamCount').textContent=rows.length+' teams registered';
+ document.getElementById('empty').style.display=rows.length?'none':'block';
+ document.getElementById('leaderboard').innerHTML=rows.map((t,i)=>`<tr><td><span class="rank">#${i+1}</span> &nbsp; <span class="team">${escapeHtml(t.name)}</span></td><td>${t.matches}</td><td>${t.kills}</td><td>${t.placement}</td><td class="total">${t.kills+t.placement}</td></tr>`).join('');
+ renderManage();
+}
+function renderManage(){
+ const list=teams.filter(t=>t.game===currentGame);
+ document.getElementById('manageList').innerHTML=list.length?list.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #292929"><span>${escapeHtml(t.name)} <span style="color:#999">(${t.kills+t.placement} pts)</span></span><span class="actions"><button class="secondary small" onclick="editTeam('${t.id}')">Edit</button><button class="secondary small" onclick="deleteTeam('${t.id}')">Delete</button></span></div>`).join(''):'No teams yet.';
+}
+function saveTeam(){
+ const game=document.getElementById('game').value,name=document.getElementById('teamName').value.trim();
+ const matches=Number(document.getElementById('matches').value),kills=Number(document.getElementById('kills').value),placement=Number(document.getElementById('placement').value);
+ if(!name){alert('Please enter a team name.');return}
+ if([matches,kills,placement].some(n=>!Number.isFinite(n)||n<0)){alert('Enter valid non-negative numbers.');return}
+ const item={id:editingId||String(Date.now()),game,name,matches,kills,placement};
+ if(editingId){const idx=teams.findIndex(t=>t.id===editingId);if(idx>=0)teams[idx]=item}
+ else teams.push(item);
+ editingId=null;clearForm();setGame(game);persist();
+}
+function editTeam(id){
+ const t=teams.find(x=>x.id===id);if(!t)return;
+ editingId=id;document.getElementById('game').value=t.game;document.getElementById('teamName').value=t.name;
+ document.getElementById('matches').value=t.matches;document.getElementById('kills').value=t.kills;document.getElementById('placement').value=t.placement;
+}
+function deleteTeam(id){if(confirm('Delete this team?')){teams=teams.filter(t=>t.id!==id);persist()}}
+function clearForm(){editingId=null;document.getElementById('teamName').value='';document.getElementById('matches').value=1;document.getElementById('kills').value=0;document.getElementById('placement').value=0}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body>
+</html>
